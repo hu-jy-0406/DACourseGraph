@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>知识点索引</title>
+<style>
+body { font-family: 'Microsoft YaHei', sans-serif; margin: 20px; background: #f5f5f5; }
+h1 { color: #333; }
+a { color: #4A90D9; text-decoration: none; }
+a:hover { text-decoration: underline; }
+ .table-wrap { background: white; box-shadow: 0 1px 3px rgba(0,0,0,0.1); padding: 12px; }
+ .table-search { margin-bottom: 10px; }
+ input.search { padding: 6px 10px; width: 320px; font-size: 14px; border: 1px solid #ccc; border-radius: 4px; }
+ table { border-collapse: collapse; width: 100%; }
+ th, td { border: 1px solid #ddd; padding: 8px 12px; text-align: left; }
+ th { background: #4A90D9; color: white; }
+ tr:nth-child(even) { background: #f9f9f9; }
+</style>
+</head>
+<body>
+<div class="table-wrap">
+<h1>知识点索引</h1>
+<p>共 0 个知识点</p>
+<div class="table-search"><input id="kp_search" class="search" placeholder="搜索知识点..." oninput="filterKp()"></div>
+<table id="kp_table">
+<tr><th>序号</th><th>知识点名称</th><th>所属课程数</th></tr>
+
+</table>
+</div>
+<script>
+function filterKp(){
+  var q = document.getElementById('kp_search').value.toLowerCase();
+  var table = document.getElementById('kp_table');
+  var trs = table.getElementsByTagName('tr');
+  for(var i=1;i<trs.length;i++){
+    var tds = trs[i].getElementsByTagName('td');
+    var name = tds[1].innerText || tds[1].textContent;
+    if(!q || name.toLowerCase().indexOf(q) !== -1){
+      trs[i].style.display = '';
+    } else {
+      trs[i].style.display = 'none';
+    }
+  }
+}
+</script>
+</body>
+</html>

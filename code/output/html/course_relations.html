@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>课程关系总图</title>
+<script src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
+<style>
+body { margin: 0; padding: 0; font-family: 'Microsoft YaHei', sans-serif; }
+#graph { width: 100%; height: 900px; border: 1px solid #ddd; }
+#legend { /* 占位，由 legend_html 提供 */ }
+#legend div { margin: 4px 0; }
+#legend span { display: inline-block; width: 14px; height: 14px; border-radius: 50%;
+               vertical-align: middle; margin-right: 6px; }
+h2 { margin: 10px 15px; color: #333; }
+#search { margin: 10px 15px; padding: 6px 12px; width: 300px; font-size: 14px; border: 1px solid #ccc; border-radius: 4px; }
+</style>
+</head>
+<body>
+<h2>课程关系总图</h2>
+<input id="search" placeholder="搜索节点..." oninput="filterNodes(this.value)">
+<div id="graph"></div>
+<div id="legend" style="position:absolute;top:10px;right:10px;background:rgba(255,255,255,0.9);
+           padding:10px;border-radius:5px;box-shadow:0 1px 4px rgba(0,0,0,0.2);font-size:13px;">
+  <div><span style="background:#4A90D9"></span>课程</div>
+  <div><span style="background:#67B7DC"></span>章节</div>
+  <div><span style="background:#6CC644"></span>知识点</div>
+  <div><span style="background:#F5A623"></span>先修知识点</div>
+  <div style="margin-top:8px;font-size:12px;color:#666;">
+    <div>━━ 红色: 先修关系</div>
+    <div>━━ 绿色: 后续关系</div>
+    <div>- - 灰色: 关联关系</div>
+    <div>━━ 紫色: AI前序关联</div>
+    <div>━━ 青色: AI后序关联</div>
+  </div>
+</div>
+<script>
+var nodesData = [];
+var edgesData = [];
+var nodes = new vis.DataSet(nodesData);
+var edges = new vis.DataSet(edgesData);
+var container = document.getElementById('graph');
+var data = { nodes: nodes, edges: edges };
+var options = {
+  physics: {
+    barnesHut: { gravitationalConstant: -5000, centralGravity: 0.3, springLength: 200 }
+  },
+  interaction: { hover: true, tooltipDelay: 100 },
+  edges: { smooth: { type: 'curvedCW', roundness: 0.1 } }
+};
+var network = new vis.Network(container, data, options);
+
+function filterNodes(query) {
+  if (!query) {
+    nodes.forEach(function(n) { nodes.update({id: n.id, hidden: false}); });
+    edges.forEach(function(e) { edges.update({id: e.id, hidden: false}); });
+    return;
+  }
+  query = query.toLowerCase();
+  var matchIds = new Set();
+  nodes.forEach(function(n) {
+    if (n.label && n.label.toLowerCase().includes(query)) matchIds.add(n.id);
+  });
+  // also show connected nodes
+  var expandedIds = new Set(matchIds);
+  edges.forEach(function(e) {
+    if (matchIds.has(e.from) || matchIds.has(e.to)) {
+      expandedIds.add(e.from);
+      expandedIds.add(e.to);
+    }
+  });
+  nodes.forEach(function(n) { nodes.update({id: n.id, hidden: !expandedIds.has(n.id)}); });
+  edges.forEach(function(e) { edges.update({id: e.id, hidden: !(expandedIds.has(e.from) && expandedIds.has(e.to))}); });
+}
+</script>
+</body>
+</html>
